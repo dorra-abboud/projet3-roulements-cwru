@@ -1,0 +1,5 @@
+__pycache__/
+.ipynb_checkpoints/
+sorties/
+*.npz
+.DS_Store
