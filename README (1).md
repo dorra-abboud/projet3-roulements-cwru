@@ -1,73 +1,63 @@
-# Projet 3 : diagnostic de défauts de roulements par analyse vibratoire (CWRU)
+# Bearing Fault Diagnosis Using Machine Learning and Deep Learning
 
-Module **Techniques avancées pour systèmes intelligents** – Mécatronique 3.1 – 2026/2027
-Auteurs : Dorra Abboud, Koussay Abdelaoui
+## 1. Project Overview
 
-## Objectif
+This project investigates bearing fault diagnosis using vibration signals from the Case Western Reserve University (CWRU) dataset.
 
-Classer l'état d'un roulement en 4 classes (**sain**, **bague intérieure**, **bille**, **bague extérieure**) à partir de ses vibrations, et mesurer si le modèle **généralise à des conditions jamais vues** (taille de défaut, charge, enregistrement).
+Four bearing conditions are classified:
+- Healthy
+- Inner race fault
+- Ball fault
+- Outer race fault
 
-## Méthode en bref
+The objective is to evaluate model generalization under unseen operating conditions, particularly unseen defect diameters.
 
-1. Lecture des fichiers de la base CWRU (accéléromètre côté moteur, 12 kHz) et vérification (numéros de fichiers, vitesses, doublons).
-2. Fenêtrage : fenêtres de 2048 points, recouvrement de 50 %.
-3. Extraction de 14 indicateurs par fenêtre (6 temporels, 8 énergies spectrales).
-4. **Validation croisée par groupes** (aucune fenêtre d'un même groupe à la fois en apprentissage et en test) :
-   - diamètre de défaut non vu (Leave-One-Group-Out, 4 plis) : protocole principal ;
-   - charge non vue (Leave-One-Group-Out, 4 plis) ;
-   - fichier non vu (GroupKFold, 4 plis).
-5. Modèles : classe majoritaire, arbre sur le RMS, régression logistique, Random Forest, SVM, et un **réseau de neurones (MLP)** avec **early stopping** et courbes de loss et d'accuracy par époque.
-6. Réglage des hyperparamètres par validation croisée imbriquée, test d'indicateurs moins dépendants de l'amplitude, mesure du temps d'inférence.
+## 2. Methodology
 
-## Contenu du dépôt
+- Vibration signal preprocessing and segmentation.
+- Extraction of 14 statistical and spectral indicators.
+- Group-based cross-validation.
+- Comparison of classical machine learning models and an MLP.
+- Evaluation of early stopping and hyperparameter tuning.
 
-```
-projet3-roulements-cwru/
-├── README.md
-├── requirements.txt
-├── notebooks/
-│   └── projet3_roulements_cwru.ipynb   # notebook complet (13 parties)
-├── figures/                            # figures produites par le notebook
-└── resultats/                          # resultats_finaux.csv, temps_inference_ms.json, table_fichiers.csv
-```
+## 3. Main Results: Unseen Defect Diameter
 
-## Données
+| Model | Balanced Accuracy |
+|---|---:|
+| Majority class | 0.250 |
+| Decision Tree (RMS) | 0.506 |
+| Logistic Regression | 0.544 |
+| Random Forest | 0.494 |
+| SVM | 0.480 |
+| Tuned Random Forest | 0.576 |
+| Tuned SVM | 0.451 |
+| MLP with early stopping | 0.554 |
+| MLP without early stopping | 0.511 |
 
-Base **CWRU Bearing Data Center**, copie Kaggle : `javadseraj/cwru-bearing-fault-data-set`
-(dossiers `12DriveEndFault` et `NormalBaseline`). Les données ne sont pas incluses dans ce dépôt.
+No model demonstrates statistically established superiority because of the large variability across the four test folds.
 
-Remarque : dans cette copie, les signaux sains des charges 1750 et 1772 tr/min sont strictement identiques. Le doublon est exclu : il reste 3 enregistrements sains distincts.
+## 4. Main Findings
 
-## Exécution
+- Generalization to unseen loads and files is strong.
+- Generalization to unseen defect diameters remains difficult.
+- Amplitude-related indicators provide useful information.
+- Early stopping limits MLP overfitting.
+- Outer-race fault recognition remains a major limitation.
 
-### Sur Kaggle (méthode utilisée)
+## 5. Repository Structure
 
-1. Créer un notebook Kaggle et importer `notebooks/projet3_roulements_cwru.ipynb` (File → Import notebook).
-2. Ajouter le jeu de données `javadseraj/cwru-bearing-fault-data-set` (Add Input).
-3. Exécuter **Run All**. Les fichiers sont écrits dans `/kaggle/working` (figures, CSV).
+- `projet3_roulements_cwru.ipynb`: Complete experimental notebook.
+- `figures/`: Experimental figures and diagrams.
+- `resultats/`: CSV files containing experimental results.
+- `Article_Roulements_CWRU_Draft.docx`: Scientific paper draft.
 
-### En local
+## 6. Authors
 
-```
-pip install -r requirements.txt
-export CWRU_BASE="/chemin/vers/CWRU"      # dossier contenant 12DriveEndFault et NormalBaseline
-jupyter notebook notebooks/projet3_roulements_cwru.ipynb
-```
+Dorra Abboud  
+Koussay Abdelaoui
 
-Les sorties sont écrites dans le dossier `sorties/`.
+## 7. Dataset
 
-### Réglages du réseau de neurones
+Case Western Reserve University Bearing Data Center:
 
-Variables d'environnement (valeurs par défaut) : `EPOCHS_MAX=150`, `PATIENCE=15`, `EPOCHS_SANS_ES=100`.
-
-## Reproductibilité
-
-Graine fixée (`SEED = 0`) pour NumPy, Python et Keras. Les résultats d'un réseau de neurones peuvent légèrement varier selon la machine.
-
-## Résultats
-
-Voir `resultats/resultats_finaux.csv` et le dossier `figures/`.
-
-| Modèle | Accuracy (diamètre non vu) | Accuracy équilibrée | F1 macro |
-| --- | --- | --- | --- |
-| à compléter après exécution | | | |
+https://engineering.case.edu/bearingdatacenter/download-data-file
